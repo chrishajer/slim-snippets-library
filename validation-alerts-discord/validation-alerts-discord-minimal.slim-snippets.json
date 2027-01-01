@@ -1,0 +1,22 @@
+{
+    "generator": "Slim Snippets v1.9.0",
+    "date_created": "2027-01-01 17:35",
+    "snippets": [
+        {
+            "id": 29665,
+            "name": "Validation Alerts: Discord (minimal)",
+            "desc": "Turns Gravity Forms Validation Alerts webhooks into a Discord message. Only changes alerts sent to a Discord webhook. Use the minimal or the complex version, not both.",
+            "code": "/**\n * Validation Alerts: Discord (minimal)\n *\n * Gravity Forms Validation Alerts posts its own JSON to a webhook, and Discord rejects it with a 400.\n * This snippet turns each alert into a short Discord message: the form, then each field that failed\n * with its message. A digest shows the number of failures.\n *\n * It only changes alerts sent to a Discord webhook URL, so alerts to other services are left alone.\n * Activate this snippet or the complex one, not both.\n */\nadd_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url ) {\n\tif ( false === strpos( $url, 'discord.com/api/webhooks/' ) && false === strpos( $url, 'discordapp.com/api/webhooks/' ) ) {\n\t\treturn $payload;\n\t}\n\n\t$title = $payload['form']['title'] . ' (#' . $payload['form']['id'] . ')';\n\n\tif ( 'validation_digest' === $payload['event'] ) {\n\t\treturn array( 'content' => sprintf( '**Validation digest: %s** — %d failures', $title, $payload['total_failures'] ) );\n\t}\n\n\t$lines = array( '**Validation failure: ' . $title . '**' );\n\tforeach ( $payload['failed_fields'] as $field ) {\n\t\t// With Privacy Mode enabled, there's no message, so only the label is shown.\n\t\t$lines[] = '- ' . $field['label'] . ( ! empty( $field['message'] ) ? ': ' . $field['message'] : '' );\n\t}\n\n\treturn array( 'content' => mb_substr( implode( \"\\n\", $lines ), 0, 2000 ) ); // Discord's limit for a message.\n}, 10, 2 );\n",
+            "tags": [
+                "Discord",
+                "Gravity Forms",
+                "Validation Alerts",
+                "Webhooks"
+            ],
+            "scope": "global",
+            "priority": 10,
+            "active": false,
+            "modified": "2027-01-01 11:35:46"
+        }
+    ]
+}
