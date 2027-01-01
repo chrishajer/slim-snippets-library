@@ -1,0 +1,73 @@
+/*
+ * Dark theme for the Slim Snippets code editor.
+ *
+ * Based on the Monokai color scheme, with accessibility improvements: every
+ * code color has a contrast ratio of at least 4.5:1 (WCAG 2.2 AA) on the
+ * editor background, on the current line, and on selected text. Comments
+ * are lighter and italic, keywords, tags, and numbers are lighter, and line
+ * numbers and CSS class names get readable colors instead of the light
+ * theme's dark grays. Errors use white text on dark red.
+ */
+/* The plain textarea too, so the box is dark before the code editor loads. */
+#slim-snippets-code,
+#slim-snippets-editor .CodeMirror,
+#slim-snippets-editor .CodeMirror-gutters {
+	background: #272822;
+	color: #f8f8f2;
+}
+#slim-snippets-editor .CodeMirror-gutters {
+	border-right-color: #49483e;
+}
+#slim-snippets-editor .CodeMirror-linenumber {
+	color: #a59f85;
+}
+#slim-snippets-editor .CodeMirror-activeline-background {
+	background: #373831;
+}
+#slim-snippets-editor .CodeMirror-line::selection,
+#slim-snippets-editor .CodeMirror-line > span::selection,
+#slim-snippets-editor .CodeMirror-line > span > span::selection {
+	background: #49483e;
+}
+#slim-snippets-editor .cm-keyword,
+#slim-snippets-editor .cm-tag,
+#slim-snippets-editor .cm-meta,
+#slim-snippets-editor .cm-invalidchar {
+	color: #ff9abf;
+}
+#slim-snippets-editor .cm-atom,
+#slim-snippets-editor .cm-number {
+	color: #c9a8ff;
+}
+#slim-snippets-editor .cm-string,
+#slim-snippets-editor .cm-string-2 {
+	color: #e6db74;
+}
+#slim-snippets-editor .cm-property,
+#slim-snippets-editor .cm-attribute,
+#slim-snippets-editor .cm-qualifier {
+	color: #a6e22e;
+}
+#slim-snippets-editor .cm-builtin,
+#slim-snippets-editor .cm-type,
+#slim-snippets-editor .cm-variable-3 {
+	color: #66d9ef;
+}
+#slim-snippets-editor .cm-variable-2 {
+	color: #9effff;
+}
+#slim-snippets-editor .cm-def {
+	color: #ffa94d;
+}
+#slim-snippets-editor .cm-bracket {
+	color: #f8f8f2;
+}
+/* After the token colors, so text inside a comment always gets this color. */
+#slim-snippets-editor .cm-comment {
+	color: #c0baa3;
+	font-style: italic;
+}
+#slim-snippets-editor .cm-error {
+	background: #a3123f;
+	color: #fff;
+}

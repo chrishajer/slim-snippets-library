@@ -1,0 +1,21 @@
+{
+    "generator": "Slim Snippets v1.9.0",
+    "date_created": "2027-01-01 00:50",
+    "snippets": [
+        {
+            "id": 4061,
+            "name": "Code editor dark mode",
+            "desc": "Applies a dark theme to the Slim Snippets code editor. Based on the Monokai color scheme, with accessibility improvements: every code color has a contrast ratio of at least 4.5:1 (WCAG 2.2 AA) on the background, the current line, and selected text.",
+            "code": "/*\n * Dark theme for the Slim Snippets code editor.\n *\n * Based on the Monokai color scheme, with accessibility improvements: every\n * code color has a contrast ratio of at least 4.5:1 (WCAG 2.2 AA) on the\n * editor background, on the current line, and on selected text. Comments\n * are lighter and italic, keywords, tags, and numbers are lighter, and line\n * numbers and CSS class names get readable colors instead of the light\n * theme's dark grays. Errors use white text on dark red.\n */\n/* The plain textarea too, so the box is dark before the code editor loads. */\n#slim-snippets-code,\n#slim-snippets-editor .CodeMirror,\n#slim-snippets-editor .CodeMirror-gutters {\n\tbackground: #272822;\n\tcolor: #f8f8f2;\n}\n#slim-snippets-editor .CodeMirror-gutters {\n\tborder-right-color: #49483e;\n}\n#slim-snippets-editor .CodeMirror-linenumber {\n\tcolor: #a59f85;\n}\n#slim-snippets-editor .CodeMirror-activeline-background {\n\tbackground: #373831;\n}\n#slim-snippets-editor .CodeMirror-line::selection,\n#slim-snippets-editor .CodeMirror-line > span::selection,\n#slim-snippets-editor .CodeMirror-line > span > span::selection {\n\tbackground: #49483e;\n}\n#slim-snippets-editor .cm-keyword,\n#slim-snippets-editor .cm-tag,\n#slim-snippets-editor .cm-meta,\n#slim-snippets-editor .cm-invalidchar {\n\tcolor: #ff9abf;\n}\n#slim-snippets-editor .cm-atom,\n#slim-snippets-editor .cm-number {\n\tcolor: #c9a8ff;\n}\n#slim-snippets-editor .cm-string,\n#slim-snippets-editor .cm-string-2 {\n\tcolor: #e6db74;\n}\n#slim-snippets-editor .cm-property,\n#slim-snippets-editor .cm-attribute,\n#slim-snippets-editor .cm-qualifier {\n\tcolor: #a6e22e;\n}\n#slim-snippets-editor .cm-builtin,\n#slim-snippets-editor .cm-type,\n#slim-snippets-editor .cm-variable-3 {\n\tcolor: #66d9ef;\n}\n#slim-snippets-editor .cm-variable-2 {\n\tcolor: #9effff;\n}\n#slim-snippets-editor .cm-def {\n\tcolor: #ffa94d;\n}\n#slim-snippets-editor .cm-bracket {\n\tcolor: #f8f8f2;\n}\n/* After the token colors, so text inside a comment always gets this color. */\n#slim-snippets-editor .cm-comment {\n\tcolor: #c0baa3;\n\tfont-style: italic;\n}\n#slim-snippets-editor .cm-error {\n\tbackground: #a3123f;\n\tcolor: #fff;\n}\n",
+            "tags": [
+                "Accessibility",
+                "Code Editor",
+                "Dark Mode"
+            ],
+            "scope": "admin-css",
+            "priority": 10,
+            "active": false,
+            "modified": "2026-12-11 14:59:16"
+        }
+    ]
+}
