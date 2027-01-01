@@ -1,0 +1,22 @@
+{
+    "generator": "Slim Snippets v1.9.0",
+    "date_created": "2027-01-01 17:35",
+    "snippets": [
+        {
+            "id": 29673,
+            "name": "Validation Alerts: Microsoft Teams (minimal)",
+            "desc": "Turns Gravity Forms Validation Alerts webhooks into a one-line Microsoft Teams Adaptive Card. Only changes alerts sent to a Microsoft Teams webhook. Use the minimal or the complex version, not both.",
+            "code": "/**\n * Validation Alerts: Microsoft Teams (minimal)\n *\n * Gravity Forms Validation Alerts posts its own JSON to a webhook, which Teams doesn't understand.\n * This snippet turns each alert into a one-line Adaptive Card: the form, then the labels of the\n * fields that failed. A digest shows the number of failures.\n *\n * Microsoft is retiring Office 365 connectors in Teams, so create the webhook with the Workflows app\n * (template: \"Send webhook alerts to a channel\"). Its URL contains /workflows/. The snippet only\n * changes alerts sent to that kind of URL, so alerts to other services are left alone.\n * Activate this snippet or the complex one, not both.\n */\nadd_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url ) {\n\tif ( false === strpos( $url, '/workflows/' ) ) {\n\t\treturn $payload;\n\t}\n\n\tif ( 'validation_digest' === $payload['event'] ) {\n\t\t$text = sprintf( '**Validation digest: %s** — %d failures', $payload['form']['title'], $payload['total_failures'] );\n\t} else {\n\t\t$text = sprintf( '**Validation failure: %s** — %s', $payload['form']['title'], implode( ', ', array_column( $payload['failed_fields'], 'label' ) ) );\n\t}\n\n\treturn array(\n\t\t'type'        => 'message',\n\t\t'attachments' => array(\n\t\t\tarray(\n\t\t\t\t'contentType' => 'application/vnd.microsoft.card.adaptive',\n\t\t\t\t'content'     => array(\n\t\t\t\t\t'$schema' => 'http://adaptivecards.io/schemas/adaptive-card.json',\n\t\t\t\t\t'type'    => 'AdaptiveCard',\n\t\t\t\t\t'version' => '1.4',\n\t\t\t\t\t'body'    => array( array( 'type' => 'TextBlock', 'text' => $text, 'wrap' => true ) ),\n\t\t\t\t),\n\t\t\t),\n\t\t),\n\t);\n}, 10, 2 );\n",
+            "tags": [
+                "Gravity Forms",
+                "Microsoft Teams",
+                "Validation Alerts",
+                "Webhooks"
+            ],
+            "scope": "global",
+            "priority": 10,
+            "active": false,
+            "modified": "2027-01-01 11:35:46"
+        }
+    ]
+}
