@@ -1,0 +1,22 @@
+{
+    "generator": "Slim Snippets v1.9.0",
+    "date_created": "2027-01-01 17:15",
+    "snippets": [
+        {
+            "id": 29640,
+            "name": "Gravity Forms page name merge tags",
+            "desc": "Adds {source_page_name} and {current_page_name}, the named versions of {source_page_number} and {current_page_number}, for the Google Analytics Add-On's pagination events. No configuration needed.",
+            "code": "/**\n * Gravity Forms // Page name merge tags\n *\n * Adds two merge tags for multi-page forms:\n *\n * {source_page_name}  The name of the page the visitor just left.\n * {current_page_name} The name of the page the visitor is going to.\n *\n * They're the named versions of Gravity Forms' {source_page_number} and {current_page_number},\n * made for the Google Analytics Add-On's pagination event parameters, so a report can show\n * \"Contact details\" instead of \"2\". The names come from the form's Page Names setting: in the form\n * editor, click the Start Paging field at the top of the form.\n *\n * The tags only mean something while a visitor moves between pages, because the page numbers come\n * from that page change. Anywhere else, such as a notification sent after the form is submitted,\n * they're empty. On a form with one page, they're always empty.\n *\n * {current_page_name} is empty when the visitor submits the form from the last page, because there's\n * no next page. When Next or Previous skips a page hidden by conditional logic, it names the page the\n * visitor actually lands on.\n *\n * No configuration needed: activate the snippet and use the merge tags.\n */\nadd_filter( 'gform_replace_merge_tags', 'slim_page_name_merge_tags', 10, 7 );\n\nfunction slim_page_name_merge_tags( $text, $form, $entry, $url_encode, $esc_html, $nl2br, $format ) {\n\n\tif ( false === strpos( $text, '{source_page_name}' ) && false === strpos( $text, '{current_page_name}' ) ) {\n\t\treturn $text;\n\t}\n\n\t// Page names, in page order. Only multi-page forms have them.\n\t$names = rgars( $form, 'pagination/pages' );\n\tif ( ! is_array( $names ) || ! class_exists( 'GFFormDisplay' ) ) {\n\t\treturn str_replace( array( '{source_page_name}', '{current_page_name}' ), '', $text );\n\t}\n\n\t$form_id = (int) rgar( $form, 'id' );\n\n\t// Use the page numbers Gravity Forms used for this page change. It stores them while it processes\n\t// the submission, before gform_post_paging runs. Otherwise, work them out from the submitted form data.\n\t$submission = rgar( GFFormDisplay::$submission, $form_id );\n\t$source     = isset( $submission['source_page_number'] ) ? (int) $submission['source_page_number'] : GFFormDisplay::get_source_page( $form_id );\n\t$current    = isset( $submission['page_number'] )\n\t\t? (int) $submission['page_number']\n\t\t: (int) GFFormDisplay::get_target_page( $form, $source, GFForms::post( 'gform_field_values' ) );\n\n\t// Page numbers start at 1. Page 0 means the form is being submitted from the last page.\n\t$name_of = function ( $page ) use ( $names ) {\n\t\treturn ( $page > 0 && isset( $names[ $page - 1 ] ) ) ? (string) $names[ $page - 1 ] : '';\n\t};\n\n\treturn str_replace(\n\t\tarray( '{source_page_name}', '{current_page_name}' ),\n\t\tarray(\n\t\t\tGFCommon::format_variable_value( $name_of( $source ), $url_encode, $esc_html, $format, $nl2br ),\n\t\t\tGFCommon::format_variable_value( $name_of( $current ), $url_encode, $esc_html, $format, $nl2br ),\n\t\t),\n\t\t$text\n\t);\n}\n",
+            "tags": [
+                "Google Analytics",
+                "Gravity Forms",
+                "Merge Tags",
+                "Pagination"
+            ],
+            "scope": "global",
+            "priority": 10,
+            "active": false,
+            "modified": "2027-01-01 11:15:52"
+        }
+    ]
+}
