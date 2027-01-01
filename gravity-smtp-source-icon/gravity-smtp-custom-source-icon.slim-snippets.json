@@ -1,0 +1,21 @@
+{
+    "generator": "Slim Snippets v1.9.0",
+    "date_created": "2027-01-01 01:08",
+    "snippets": [
+        {
+            "id": 29628,
+            "name": "Gravity SMTP custom source icon",
+            "desc": "Shows your own icon for one email source in the Gravity SMTP Email Activity Digest and on its Dashboard. Edit the Configuration section at the bottom of the code before you activate it.",
+            "code": "/**\n * Gravity SMTP // Custom Icon for an Email Source\n *\n * Gravity SMTP shows an icon next to each source in the Email Activity Digest (\"Top Sending\n * Sources\") and on the Dashboard. It looks for assets/images/plugin-icons/{source-slug}-92.png\n * in the Gravity SMTP plugin folder and shows a generic plug icon when that file is missing.\n *\n * This snippet copies a PNG from your Media Library into that folder. Gravity SMTP updates\n * replace the plugin folder, so the snippet copies the icon again after each update.\n *\n * Instructions:\n * 1. Go to Email Log, open an email from the plugin, and copy its Source name.\n * 2. Upload a 92 x 92 PNG icon to Media > Add New.\n * 3. Update the Configuration section at the bottom of this snippet.\n */\nif ( ! class_exists( 'GSMTP_Custom_Source_Icon' ) ) {\n\n\tclass GSMTP_Custom_Source_Icon {\n\n\t\tprivate $args;\n\n\t\tpublic function __construct( $args = array() ) {\n\n\t\t\t$this->args = wp_parse_args( $args, array(\n\t\t\t\t'source_name' => '',\n\t\t\t\t'icon_url'    => '',\n\t\t\t) );\n\n\t\t\t// Copy the icon on admin page loads and just before Gravity SMTP builds the digest.\n\t\t\tadd_action( 'admin_init', array( $this, 'copy_icon' ) );\n\t\t\tadd_action( 'gravitysmtp_cron_gravitysmtp_email_summary', array( $this, 'copy_icon' ), 1 );\n\t\t}\n\n\t\tpublic function copy_icon() {\n\n\t\t\tif ( ! defined( 'GF_GRAVITY_SMTP_PLUGIN_PATH' ) ) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\t$slug = $this->get_slug();\n\t\t\t$icon = $this->get_icon_path();\n\n\t\t\tif ( ! $slug || ! $icon ) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\t$dir    = trailingslashit( GF_GRAVITY_SMTP_PLUGIN_PATH ) . 'assets/images/plugin-icons/';\n\t\t\t$target = $dir . $slug . '-92.png';\n\n\t\t\t// Already in place and unchanged.\n\t\t\tif ( file_exists( $target ) && md5_file( $target ) === md5_file( $icon ) ) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tif ( is_dir( $dir ) && wp_is_writable( $dir ) ) {\n\t\t\t\tcopy( $icon, $target );\n\t\t\t}\n\t\t}\n\n\t\t// The file name Gravity SMTP looks for, without \"-92.png\". Gravity SMTP builds it from the\n\t\t// source name with sanitize_title(), so the snippet does the same.\n\t\tprivate function get_slug() {\n\n\t\t\t$name = preg_replace( '/(-92)?\\.png$/i', '', trim( $this->args['source_name'] ) );\n\n\t\t\treturn sanitize_title( $name );\n\t\t}\n\n\t\t// The local path of the icon, which must be a PNG in the uploads folder.\n\t\tprivate function get_icon_path() {\n\n\t\t\t$uploads = wp_get_upload_dir();\n\t\t\t$base    = preg_replace( '#^https?:#i', '', untrailingslashit( $uploads['baseurl'] ) ) . '/';\n\t\t\t$url     = preg_replace( '#^https?:#i', '', strtok( trim( $this->args['icon_url'] ), '?#' ) );\n\n\t\t\tif ( 0 !== strpos( $url, $base ) ) {\n\t\t\t\treturn false;\n\t\t\t}\n\n\t\t\t$root = realpath( $uploads['basedir'] );\n\t\t\t$path = realpath( $uploads['basedir'] . '/' . rawurldecode( substr( $url, strlen( $base ) ) ) );\n\n\t\t\tif ( ! $root || ! $path || 0 !== strpos( $path, $root . DIRECTORY_SEPARATOR ) ) {\n\t\t\t\treturn false;\n\t\t\t}\n\n\t\t\treturn 'image/png' === wp_get_image_mime( $path ) ? $path : false;\n\t\t}\n\t}\n}\n\n# Configuration\n\nnew GSMTP_Custom_Source_Icon( array(\n\t// Required. The source name, copied from Email Log > open an email > Source. Use the full name,\n\t// not the shortened one in the digest. The icon is saved as my-custom-plugin-92.png.\n\t'source_name' => 'My Custom Plugin',\n\n\t// Required. The URL of your 92 x 92 PNG icon (Media > open the image > Copy URL to clipboard).\n\t'icon_url'    => 'https://example.com/wp-content/uploads/2026/12/my-custom-plugin-icon.png',\n) );\n",
+            "tags": [
+                "email",
+                "Gravity SMTP",
+                "icon"
+            ],
+            "scope": "global",
+            "priority": 10,
+            "active": false,
+            "modified": "2027-01-01 01:08:43"
+        }
+    ]
+}
