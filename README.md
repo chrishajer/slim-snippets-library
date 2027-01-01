@@ -8,6 +8,7 @@ Ready-made snippets for [Slim Snippets](https://github.com/chrishajer/slim-snipp
 |---|---|---|
 | [Code editor dark mode](code-editor-dark-mode/) | CSS: admin | Dark theme for the Slim Snippets code editor, with WCAG 2.2 AA contrast. |
 | [Gravity SMTP custom source icon](gravity-smtp-source-icon/) | PHP: everywhere | Your own icon for one email source in the Gravity SMTP digest and Dashboard, in place of the plug icon. |
+| [Page load time](page-load-time/) | PHP: everywhere | How long the page took to load in the visitor's browser, in a shortcode, a corner badge or the admin toolbar. |
 
 ## Import a snippet
 
