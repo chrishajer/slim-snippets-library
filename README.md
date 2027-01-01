@@ -1,4 +1,4 @@
-# Slim Snippets library
+# Slim Snippets Library
 
 Ready-made snippets for [Slim Snippets](https://github.com/chrishajer/slim-snippets), the lean code snippets plugin for WordPress. Each snippet has a folder with a description, its code, and a JSON file to import.
 
