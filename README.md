@@ -7,6 +7,7 @@ Ready-made snippets for [Slim Snippets](https://github.com/chrishajer/slim-snipp
 | Snippet | Type | Description |
 |---|---|---|
 | [Code editor dark mode](code-editor-dark-mode/) | CSS: admin | Dark theme for the Slim Snippets code editor, with WCAG 2.2 AA contrast. |
+| [Gravity SMTP custom source icon](gravity-smtp-source-icon/) | PHP: everywhere | Your own icon for one email source in the Gravity SMTP digest and Dashboard, in place of the plug icon. |
 
 ## Import a snippet
 
