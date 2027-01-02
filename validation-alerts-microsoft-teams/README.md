@@ -12,7 +12,7 @@ Formats [Gravity Forms Validation Alerts](https://github.com/chrishajer/gravityf
 | Version | What Microsoft Teams shows |
 |---|---|
 | Minimal | A one-line Adaptive Card: the form, then the labels of the fields that failed. A digest shows the number of failures. |
-| Complex | An Adaptive Card: a colored title (red for a failure, amber for a digest), a line with the page, context, and time, a list of the failed fields with their messages and the page it was submitted from, and an **Edit form** button. |
+| Complex | An Adaptive Card: a colored title (red for a failure, amber for a digest), a line with the page, context, and time, a list of the failed fields with their messages (up to 10 fields, messages cut at 300 characters) and the page it was submitted from, and an **Edit form** button. |
 
 ## Files
 
@@ -36,6 +36,7 @@ Microsoft is retiring Office 365 connectors in Teams, so create the webhook with
 - Both versions only change alerts sent to a Microsoft Teams webhook URL, so alerts to other services, or to Zapier, Make, or your own endpoint, are left alone. Forms with their own webhook URL (**Override default webhook URL** in the form's settings) can point at different services, and snippets for different services can run side by side.
 - **Activate only one version.** The minimal and complex versions change the same alerts, so with both active, the second one gets a payload the first already changed.
 - Both versions handle single failures and digests, and work with Privacy Mode, where messages and submitted values are left out.
+- The complex version shows at most 10 fields and cuts each message at 300 characters, and says how many fields it left out, so a long alert stays readable.
 - The snippets match any URL that contains `/workflows/`. If another webhook you use also has `/workflows/` in its URL, make the check in the snippet more specific, for example with your workflow's host.
 - Validation Alerts still adds its `Idempotency-Key` header to every request.
 

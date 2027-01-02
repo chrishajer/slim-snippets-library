@@ -17,6 +17,11 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		return $payload;
 	}
 
+	// Long alerts are kept readable: at most 10 fields, and messages cut at 300 characters.
+	$cut = function ( $value ) {
+		return mb_strlen( $value ) > 300 ? mb_substr( $value, 0, 299 ) . '…' : $value;
+	};
+
 	$is_digest  = 'validation_digest' === $payload['event'];
 	$no_message = empty( $payload['privacy_mode'] ) ? '(no message)' : '(hidden by Privacy Mode)';
 	$source     = $is_digest ? ( $payload['last_source_url'] ?? '' ) : ( $payload['source_url'] ?? '' );
@@ -29,10 +34,11 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		);
 	}
 
-	foreach ( $is_digest ? $payload['fields'] : $payload['failed_fields'] as $field ) {
+	$all = $is_digest ? $payload['fields'] : $payload['failed_fields'];
+	foreach ( array_slice( $all, 0, 10 ) as $field ) {
 		$facts[] = array(
 			'title' => $is_digest ? sprintf( '%s (%d)', $field['label'], $field['count'] ) : $field['label'],
-			'value' => ( $is_digest ? ( $field['last_message'] ?? '' ) : ( $field['message'] ?? '' ) ) ?: $no_message,
+			'value' => $cut( ( $is_digest ? ( $field['last_message'] ?? '' ) : ( $field['message'] ?? '' ) ) ?: $no_message ),
 		);
 	}
 
@@ -59,6 +65,9 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 	// flagging a field and there's no source page, such as an API submission.
 	if ( $facts ) {
 		$body[] = array( 'type' => 'FactSet', 'facts' => $facts );
+	}
+	if ( count( $all ) > 10 ) {
+		$body[] = array( 'type' => 'TextBlock', 'text' => sprintf( '%d more fields not shown.', count( $all ) - 10 ), 'isSubtle' => true, 'wrap' => true );
 	}
 
 	return array(
