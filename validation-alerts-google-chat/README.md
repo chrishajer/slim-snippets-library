@@ -12,7 +12,7 @@ Formats [Gravity Forms Validation Alerts](https://github.com/chrishajer/gravityf
 | Version | What Google Chat shows |
 |---|---|
 | Minimal | A one-line message: the form, then the labels of the fields that failed. A digest shows the number of failures. |
-| Complex | A card: a header with the form, page, and time, a line for each failed field with its message, the page it was submitted from, and an **Edit form** button. |
+| Complex | A card: a header with the form, page, and time, a line for each failed field with its message (up to 10 fields, messages cut at 300 characters), the page it was submitted from, and an **Edit form** button. |
 
 ## Files
 
@@ -36,6 +36,8 @@ In the Google Chat space, open **Apps & integrations**, add a webhook, and copy 
 - Both versions only change alerts sent to a Google Chat webhook URL, so alerts to other services, or to Zapier, Make, or your own endpoint, are left alone. Forms with their own webhook URL (**Override default webhook URL** in the form's settings) can point at different services, and snippets for different services can run side by side.
 - **Activate only one version.** The minimal and complex versions change the same alerts, so with both active, the second one gets a payload the first already changed.
 - Both versions handle single failures and digests, and work with Privacy Mode, where messages and submitted values are left out.
+- Google Chat reads card text as HTML, so the complex version escapes `<`, `>`, and `&` in form titles, labels, and messages. Without that, a title like "Contact <Co>" would lose "<Co>".
+- The complex version shows at most 10 fields and cuts each message at 300 characters, and says how many fields it left out, so a long alert stays readable.
 - Google Chat rejects empty text in a card, so a field without a message shows "(no message)", or "(hidden by Privacy Mode)" when Privacy Mode is on.
 - Validation Alerts still adds its `Idempotency-Key` header to every request.
 

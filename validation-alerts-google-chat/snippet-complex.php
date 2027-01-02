@@ -15,6 +15,17 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		return $payload;
 	}
 
+	// Card text is read as HTML, so <, >, and & from the form are escaped. Otherwise a form title like
+	// "Contact <Co>" loses "<Co>".
+	$h = function ( $value ) {
+		return htmlspecialchars( (string) $value, ENT_NOQUOTES, 'UTF-8' );
+	};
+
+	// Long alerts are kept readable: at most 10 fields, and messages cut at 300 characters.
+	$cut = function ( $value ) {
+		return mb_strlen( $value ) > 300 ? mb_substr( $value, 0, 299 ) . '…' : $value;
+	};
+
 	$is_digest  = 'validation_digest' === $payload['event'];
 	$no_message = empty( $payload['privacy_mode'] ) ? '(no message)' : '(hidden by Privacy Mode)';
 	$source     = $is_digest ? ( $payload['last_source_url'] ?? '' ) : ( $payload['source_url'] ?? '' );
@@ -24,21 +35,25 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		$widgets[] = array(
 			'decoratedText' => array(
 				'topLabel' => $is_digest ? 'Last submitted from' : 'Submitted from',
-				'text'     => $source,
+				'text'     => $h( $source ),
 				'wrapText' => true,
 			),
 		);
 	}
 
-	foreach ( $is_digest ? $payload['fields'] : $payload['failed_fields'] as $field ) {
+	$all = $is_digest ? $payload['fields'] : $payload['failed_fields'];
+	foreach ( array_slice( $all, 0, 10 ) as $field ) {
 		$widgets[] = array(
 			'decoratedText' => array(
-				'topLabel' => $is_digest ? sprintf( '%s (%d)', $field['label'], $field['count'] ) : $field['label'],
+				'topLabel' => $h( $is_digest ? sprintf( '%s (%d)', $field['label'], $field['count'] ) : $field['label'] ),
 				// Google Chat rejects empty text, so a missing message gets a placeholder.
-				'text'     => ( $is_digest ? ( $field['last_message'] ?? '' ) : ( $field['message'] ?? '' ) ) ?: $no_message,
+				'text'     => $h( $cut( ( $is_digest ? ( $field['last_message'] ?? '' ) : ( $field['message'] ?? '' ) ) ?: $no_message ) ),
 				'wrapText' => true,
 			),
 		);
+	}
+	if ( count( $all ) > 10 ) {
+		$widgets[] = array( 'textParagraph' => array( 'text' => sprintf( '%d more fields not shown.', count( $all ) - 10 ) ) );
 	}
 
 	$widgets[] = array(
@@ -58,7 +73,7 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 				'cardId' => 'validation-alert',
 				'card'   => array(
 					'header'   => array(
-						'title'    => ( $is_digest ? 'Validation digest: ' : 'Validation failure: ' ) . $payload['form']['title'],
+						'title'    => $h( ( $is_digest ? 'Validation digest: ' : 'Validation failure: ' ) . $payload['form']['title'] ),
 						'subtitle' => $is_digest
 							? sprintf( '%d failures, %s to %s', $payload['total_failures'], $payload['period_start'], $payload['period_end'] )
 							: sprintf( 'Page %d · %s', $payload['page'], $payload['timestamp'] ),
