@@ -12,6 +12,7 @@ Ready-made snippets for [Slim Snippets](https://github.com/chrishajer/slim-snipp
 | [Page load time](page-load-time/) | PHP: everywhere | How long the page took to load in the visitor's browser, in a shortcode, a corner badge or the admin toolbar. |
 | [Validation Alerts: Discord](validation-alerts-discord/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Discord message or embed, in two versions. |
 | [Validation Alerts: Google Chat](validation-alerts-google-chat/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Google Chat message or card, in two versions. |
+| [Validation Alerts: Microsoft Teams](validation-alerts-microsoft-teams/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Microsoft Teams Adaptive Card, in two versions. |
 
 ## Import a snippet
 
