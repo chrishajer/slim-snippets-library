@@ -22,6 +22,16 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		return mb_strlen( $value ) > 300 ? mb_substr( $value, 0, 299 ) . '…' : $value;
 	};
 
+	// Adaptive Card date and time functions: each reader sees the time in their own timezone.
+	$when = function ( $iso ) {
+		$time = strtotime( $iso );
+		if ( false === $time ) {
+			return $iso;
+		}
+		$utc = gmdate( 'Y-m-d\TH:i:s\Z', $time );
+		return '{{DATE(' . $utc . ', SHORT)}} {{TIME(' . $utc . ')}}';
+	};
+
 	$is_digest  = 'validation_digest' === $payload['event'];
 	$no_message = empty( $payload['privacy_mode'] ) ? '(no message)' : '(hidden by Privacy Mode)';
 	$source     = $is_digest ? ( $payload['last_source_url'] ?? '' ) : ( $payload['source_url'] ?? '' );
@@ -54,8 +64,9 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		array(
 			'type'     => 'TextBlock',
 			'text'     => $is_digest
-				? sprintf( '%d failures, %s to %s', $payload['total_failures'], $payload['period_start'], $payload['period_end'] )
-				: sprintf( 'Page %d · %s · %s', $payload['page'], $payload['context'], $payload['timestamp'] ),
+				? sprintf( '%d failures, %s to %s', $payload['total_failures'], $when( $payload['period_start'] ), $when( $payload['period_end'] ) )
+					. ( ! empty( $payload['overflow'] ) ? sprintf( '. %d more were not recorded (queue full).', $payload['overflow'] ) : '' )
+				: sprintf( 'Page %d · %s · %s', $payload['page'], $payload['context'], $when( $payload['timestamp'] ) ),
 			'isSubtle' => true,
 			'wrap'     => true,
 		),
