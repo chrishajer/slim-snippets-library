@@ -13,6 +13,7 @@ Ready-made snippets for [Slim Snippets](https://github.com/chrishajer/slim-snipp
 | [Validation Alerts: Discord](validation-alerts-discord/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Discord message or embed, in two versions. |
 | [Validation Alerts: Google Chat](validation-alerts-google-chat/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Google Chat message or card, in two versions. |
 | [Validation Alerts: Microsoft Teams](validation-alerts-microsoft-teams/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Microsoft Teams Adaptive Card, in two versions. |
+| [Validation Alerts: ntfy](validation-alerts-ntfy/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as an ntfy push notification, in two versions. |
 
 ## Import a snippet
 
