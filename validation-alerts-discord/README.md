@@ -31,6 +31,10 @@ In Discord, open the channel's settings, go to **Integrations > Webhooks**, crea
 4. Go to **Forms > Settings > Validation Alerts**. Under **Webhook Alerts**, check **Send webhook alerts**, paste your Discord URL into **Default Webhook URL**, and save.
 5. Click **Send Test Webhook** to see the message in Discord.
 
+## Without Slim Snippets
+
+You don't need Slim Snippets. The code is plain PHP: copy [`snippet-minimal.php`](snippet-minimal.php) or [`snippet-complex.php`](snippet-complex.php) into the Code Snippets plugin, a custom functionality plugin, or your theme's `functions.php`. Leave out the opening `<?php` line when you paste into a snippets plugin or into a file that already starts with one. Then follow steps 4 and 5 above.
+
 ## Notes
 
 - Both versions only change alerts sent to a Discord webhook URL, so alerts to other services, or to Zapier, Make, or your own endpoint, are left alone. Forms with their own webhook URL (**Override default webhook URL** in the form's settings) can point at different services, and snippets for different services can run side by side.
