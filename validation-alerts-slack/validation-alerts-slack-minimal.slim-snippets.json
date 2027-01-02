@@ -1,12 +1,12 @@
 {
     "generator": "Slim Snippets v1.9.0",
-    "date_created": "2027-01-01 17:35",
+    "date_created": "2027-01-02 00:25",
     "snippets": [
         {
-            "id": 29667,
+            "id": 29687,
             "name": "Validation Alerts: Slack (minimal)",
             "desc": "Turns Gravity Forms Validation Alerts webhooks into a one-line Slack message. Only changes alerts sent to a Slack webhook. Use the minimal or the complex version, not both.",
-            "code": "/**\n * Validation Alerts: Slack (minimal)\n *\n * Gravity Forms Validation Alerts posts its own JSON to a webhook, which a Slack incoming webhook\n * doesn't understand. This snippet turns each alert into a one-line Slack message: the form, then\n * the labels of the fields that failed. A digest shows the number of failures.\n *\n * Use a Slack incoming webhook URL (https://hooks.slack.com/services/...). The snippet only changes\n * alerts sent to that kind of URL, so alerts to other services are left alone.\n * Activate this snippet or the complex one, not both.\n */\nadd_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url ) {\n\tif ( false === strpos( $url, 'hooks.slack.com/' ) ) {\n\t\treturn $payload;\n\t}\n\n\t// Slack treats &, <, and > as formatting, so text from the form is escaped.\n\t$esc = function ( $value ) {\n\t\treturn str_replace( array( '&', '<', '>' ), array( '&amp;', '&lt;', '&gt;' ), (string) $value );\n\t};\n\n\tif ( 'validation_digest' === $payload['event'] ) {\n\t\t$text = sprintf( '*Validation digest: %s* — %d failures', $esc( $payload['form']['title'] ), $payload['total_failures'] );\n\t} else {\n\t\t$text = sprintf( '*Validation failure: %s* — %s', $esc( $payload['form']['title'] ), $esc( implode( ', ', array_column( $payload['failed_fields'], 'label' ) ) ) );\n\t}\n\n\treturn array( 'text' => $text );\n}, 10, 2 );\n",
+            "code": "/**\n * Validation Alerts: Slack (minimal)\n *\n * Gravity Forms Validation Alerts posts its own JSON to a webhook, which a Slack incoming webhook\n * doesn't understand. This snippet turns each alert into a one-line Slack message: the form, then\n * the labels of the fields that failed. A digest shows the number of failures.\n *\n * Use a Slack incoming webhook URL (https://hooks.slack.com/services/...). The snippet only changes\n * alerts sent to that kind of URL, so alerts to other services are left alone.\n * Activate this snippet or the complex one, not both.\n */\nadd_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url ) {\n\tif ( false === strpos( $url, 'hooks.slack.com/' ) ) {\n\t\treturn $payload;\n\t}\n\n\t// Slack treats &, <, and > as formatting, so text from the form is escaped.\n\t$esc = function ( $value ) {\n\t\treturn str_replace( array( '&', '<', '>' ), array( '&amp;', '&lt;', '&gt;' ), (string) $value );\n\t};\n\n\tif ( 'validation_digest' === $payload['event'] ) {\n\t\t$text = sprintf( '*Validation digest: %s* — %d failures', $esc( $payload['form']['title'] ), $payload['total_failures'] );\n\t} else {\n\t\t$labels = implode( ', ', array_column( $payload['failed_fields'], 'label' ) );\n\t\t$text   = '*Validation failure: ' . $esc( $payload['form']['title'] ) . '*' . ( '' !== $labels ? ' — ' . $esc( $labels ) : '' );\n\t}\n\n\treturn array( 'text' => $text );\n}, 10, 2 );\n",
             "tags": [
                 "Gravity Forms",
                 "Slack",
@@ -16,7 +16,7 @@
             "scope": "global",
             "priority": 10,
             "active": false,
-            "modified": "2027-01-01 11:35:46"
+            "modified": "2027-01-01 18:25:36"
         }
     ]
 }

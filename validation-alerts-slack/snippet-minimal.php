@@ -23,7 +23,8 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 	if ( 'validation_digest' === $payload['event'] ) {
 		$text = sprintf( '*Validation digest: %s* — %d failures', $esc( $payload['form']['title'] ), $payload['total_failures'] );
 	} else {
-		$text = sprintf( '*Validation failure: %s* — %s', $esc( $payload['form']['title'] ), $esc( implode( ', ', array_column( $payload['failed_fields'], 'label' ) ) ) );
+		$labels = implode( ', ', array_column( $payload['failed_fields'], 'label' ) );
+		$text   = '*Validation failure: ' . $esc( $payload['form']['title'] ) . '*' . ( '' !== $labels ? ' — ' . $esc( $labels ) : '' );
 	}
 
 	return array( 'text' => $text );
