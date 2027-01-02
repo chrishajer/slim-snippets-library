@@ -10,6 +10,7 @@ Ready-made snippets for [Slim Snippets](https://github.com/chrishajer/slim-snipp
 | [Gravity Forms page name merge tags](page-name-merge-tags/) | PHP: everywhere | `{source_page_name}` and `{current_page_name}` for multi-page forms, for Google Analytics pagination events. |
 | [Gravity SMTP custom source icon](gravity-smtp-source-icon/) | PHP: everywhere | Your own icon for one email source in the Gravity SMTP digest and Dashboard, in place of the plug icon. |
 | [Page load time](page-load-time/) | PHP: everywhere | How long the page took to load in the visitor's browser, in a shortcode, a corner badge or the admin toolbar. |
+| [Validation Alerts: Discord](validation-alerts-discord/) | PHP: everywhere | Gravity Forms Validation Alerts webhooks as a Discord message or embed, in two versions. |
 
 ## Import a snippet
 
