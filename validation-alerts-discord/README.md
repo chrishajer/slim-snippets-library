@@ -37,7 +37,7 @@ In Discord, open the channel's settings, go to **Integrations > Webhooks**, crea
 - **Activate only one version.** The minimal and complex versions change the same alerts, so with both active, the second one gets a payload the first already changed.
 - Both versions handle single failures and digests, and work with Privacy Mode, where messages and submitted values are left out.
 - **Personal data:** the complex version sends the submitted values you opted in to on the form's settings, which can include names, emails, or anything else visitors typed. Use it only with a private channel, or remove its "submitted values" loop.
-- Discord allows 25 fields and 6,000 characters in one embed. When a long alert doesn't fit, the complex version leaves out the fields that don't fit and says how many in the description. The minimal version is cut at Discord's 2,000-character limit.
+- Discord allows 25 fields and 6,000 characters in one embed. When a long alert doesn't fit, the complex version leaves out the fields that don't fit and says how many in the description. A minimal message can be 2,000 characters, so the minimal version lists the fields that fit and then says how many more there are.
 - Validation Alerts still adds its `Idempotency-Key` header to every request.
 
 ## Resources

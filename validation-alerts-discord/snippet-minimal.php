@@ -20,11 +20,18 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 		return array( 'content' => sprintf( '**Validation digest: %s** — %d failures', $title, $payload['total_failures'] ) );
 	}
 
-	$lines = array( '**Validation failure: ' . $title . '**' );
-	foreach ( $payload['failed_fields'] as $field ) {
+	$content = '**Validation failure: ' . $title . '**';
+	$fields  = $payload['failed_fields'];
+	foreach ( $fields as $i => $field ) {
 		// With Privacy Mode enabled, there's no message, so only the label is shown.
-		$lines[] = '- ' . $field['label'] . ( ! empty( $field['message'] ) ? ': ' . $field['message'] : '' );
+		$line = "\n- " . $field['label'] . ( ! empty( $field['message'] ) ? ': ' . $field['message'] : '' );
+		$more = sprintf( "\n%d more fields not shown.", count( $fields ) - $i );
+		if ( $i > 0 && mb_strlen( $content . $line ) > 2000 - mb_strlen( $more ) ) { // Discord's limit for a message is 2,000 characters.
+			$content .= $more;
+			break;
+		}
+		$content .= $line;
 	}
 
-	return array( 'content' => mb_substr( implode( "\n", $lines ), 0, 2000 ) ); // Discord's limit for a message.
+	return array( 'content' => mb_strlen( $content ) > 2000 ? mb_substr( $content, 0, 1999 ) . '…' : $content );
 }, 10, 2 );
