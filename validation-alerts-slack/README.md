@@ -12,7 +12,7 @@ Formats [Gravity Forms Validation Alerts](https://github.com/chrishajer/gravityf
 | Version | What Slack shows |
 |---|---|
 | Minimal | A one-line message: the form, then the labels of the fields that failed. A digest shows the number of failures. |
-| Complex | A Block Kit message: a header, a field for each failed form field with its message (up to 10, Slack's limit for a section), and a line with the page, time, the page it was submitted from, and an **Edit form** link. |
+| Complex | A Block Kit message: a header, a field for each failed form field with its message (up to 10, Slack's limit for a section, with each message cut at 300 characters), and a line with the page, the time in each reader's timezone, the page it was submitted from, how many fields weren't shown, and an **Edit form** link. |
 
 ## Files
 
@@ -37,6 +37,7 @@ Create a Slack app with an [incoming webhook](https://docs.slack.dev/messaging/s
 - **Activate only one version.** The minimal and complex versions change the same alerts, so with both active, the second one gets a payload the first already changed.
 - Both versions handle single failures and digests, and work with Privacy Mode, where messages and submitted values are left out.
 - Slack reads `&`, `<`, and `>` as formatting, so both versions escape them in form titles, labels, and messages.
+- In the complex version, a field with no message shows _(no message)_, or _(hidden by Privacy Mode)_ when Privacy Mode is enabled.
 - Validation Alerts still adds its `Idempotency-Key` header to every request.
 
 ## Resources
