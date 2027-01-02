@@ -25,32 +25,70 @@ add_filter( 'gform_validationalerts_webhook_args', function ( $args, $url, $payl
 		return preg_match( '/[^\x20-\x7E]/', $value ) ? '=?UTF-8?B?' . base64_encode( $value ) . '?=' : $value;
 	};
 
+	// The body is Markdown: characters that would format text or start an HTML tag (which the web
+	// app removes, so "Email <work>" would show as "Email") are escaped with a backslash.
+	$md = function ( $value ) {
+		return preg_replace( '/([\\\\`*_\[\]<>#|~])/', '\\\\$1', (string) $value );
+	};
+	// Long messages are cut at 300 characters so more fields fit.
+	$cut = function ( $value ) {
+		$value = (string) $value;
+		return mb_strlen( $value ) > 300 ? mb_substr( $value, 0, 299 ) . '…' : $value;
+	};
+	// ntfy can't show a time in each reader's timezone, so digest times use the site's timezone.
+	$when = function ( $iso ) {
+		$time = strtotime( $iso );
+		return false === $time ? $iso : wp_date( 'M j, g:i A T', $time );
+	};
+	$no_message = empty( $payload['privacy_mode'] ) ? '_(no message)_' : '_(hidden by Privacy Mode)_';
+
 	$is_digest = 'validation_digest' === $payload['event'];
 	$source    = $is_digest ? ( $payload['last_source_url'] ?? '' ) : ( $payload['source_url'] ?? '' );
-	$lines     = array();
+	$notes     = array();
 
 	if ( $is_digest ) {
-		$lines[] = sprintf( '**%d failures** between %s and %s', $payload['total_failures'], $payload['period_start'], $payload['period_end'] );
-		foreach ( $payload['fields'] as $field ) {
-			$lines[] = sprintf( '- **%s** (%d)', $field['label'], $field['count'] ) . ( ! empty( $field['last_message'] ) ? ': ' . $field['last_message'] : '' );
+		$intro = sprintf( '**%d failures** between %s and %s', $payload['total_failures'], $when( $payload['period_start'] ), $when( $payload['period_end'] ) );
+		$all   = $payload['fields'];
+		if ( ! empty( $payload['overflow'] ) ) {
+			$notes[] = sprintf( '_%d more were not recorded (queue full)._', $payload['overflow'] );
 		}
 	} else {
-		$lines[] = sprintf( 'Page %d, %s', $payload['page'], $payload['context'] );
-		foreach ( $payload['failed_fields'] as $field ) {
-			$lines[] = sprintf( '- **%s**', $field['label'] ) . ( ! empty( $field['message'] ) ? ': ' . $field['message'] : '' );
-		}
+		$intro = sprintf( 'Page %d, %s', $payload['page'], $payload['context'] );
+		$all   = $payload['failed_fields'];
 		if ( ! empty( $payload['suppressed_since_last_alert'] ) ) {
-			$lines[] = sprintf( '_%d similar alerts suppressed since the last one._', $payload['suppressed_since_last_alert'] );
+			$notes[] = sprintf( '_%d similar alerts suppressed since the last one._', $payload['suppressed_since_last_alert'] );
 		}
 	}
-
 	if ( $source ) {
-		$lines[] = ( $is_digest ? 'Last submitted from: ' : 'Submitted from: ' ) . $source;
+		$notes[] = ( $is_digest ? 'Last submitted from: ' : 'Submitted from: ' ) . $md( $source );
 	}
 
-	// ntfy turns a message over 4,096 bytes into an attachment, so a long one is shortened.
-	$body = implode( "\n", $lines );
-	if ( strlen( $body ) > 4096 ) {
+	$items = array();
+	foreach ( $all as $field ) {
+		$message = (string) ( $is_digest ? ( $field['last_message'] ?? '' ) : ( $field['message'] ?? '' ) );
+		$label   = '' !== (string) $field['label'] ? $field['label'] : 'Field ' . $field['id'];
+		$items[] = '- **' . $md( $cut( $label ) ) . '**' . ( $is_digest ? ' (' . (int) $field['count'] . ')' : '' )
+			. ': ' . ( '' !== $message ? $md( $cut( $message ) ) : $no_message );
+	}
+
+	// Blank lines keep the notes out of the list. ntfy turns a message over 4,096 bytes into an
+	// attachment, so fields that don't fit are left out and counted.
+	$build = function ( $shown ) use ( $intro, $items, $notes ) {
+		$parts = array( $intro );
+		if ( $shown ) {
+			$parts[] = implode( "\n", array_slice( $items, 0, $shown ) );
+		}
+		if ( count( $items ) > $shown ) {
+			$parts[] = sprintf( '_%d more fields not shown._', count( $items ) - $shown );
+		}
+		return implode( "\n\n", array_merge( $parts, $notes ) );
+	};
+	$shown = count( $items );
+	$body  = $build( $shown );
+	while ( $shown > 0 && strlen( $body ) > 4096 ) {
+		$body = $build( --$shown );
+	}
+	if ( strlen( $body ) > 4096 ) { // Only if the page URL alone is very long.
 		$body = mb_strcut( $body, 0, 4090 ) . '…';
 	}
 

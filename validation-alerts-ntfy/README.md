@@ -38,7 +38,9 @@ Pick a topic name that's hard to guess, and use `https://ntfy.sh/your-topic` as 
 - Both versions handle single failures and digests, and work with Privacy Mode, where messages and submitted values are left out.
 - To publish to a topic that needs a login, add `'Authorization' => 'Bearer tk_…'` (an ntfy access token) to the headers in the snippet, and keep the token in `wp-config.php`.
 - Header values must be plain ASCII. The complex version encodes a title with other characters (é, —, emoji) the way ntfy accepts (RFC 2047), so it doesn't arrive as question marks.
-- ntfy turns a message over 4,096 bytes into an attachment, so the complex version shortens a very long message.
+- ntfy turns a message over 4,096 bytes into an attachment, so the complex version cuts each message at 300 characters, lists the fields that fit, and says how many more there are.
+- The complex version's body is Markdown, so it escapes characters such as `<`, `*`, and `_` in labels and messages; otherwise the ntfy web app would remove `<work>` from "Email <work>". A field with no message shows _(no message)_, or _(hidden by Privacy Mode)_ when Privacy Mode is enabled.
+- ntfy can't show a time in each reader's timezone, so the complex digest shows its time period in the site's timezone (**Settings > General > Timezone**).
 - Validation Alerts still adds its `Idempotency-Key` header to every request, including the ones these snippets change.
 
 ## Resources
