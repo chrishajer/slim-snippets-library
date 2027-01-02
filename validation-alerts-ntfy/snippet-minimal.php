@@ -18,7 +18,8 @@ add_filter( 'gform_validationalerts_webhook_args', function ( $args, $url, $payl
 	if ( 'validation_digest' === $payload['event'] ) {
 		$args['body'] = sprintf( '%s: %d failures', $payload['form']['title'], $payload['total_failures'] );
 	} else {
-		$args['body'] = $payload['form']['title'] . ': ' . implode( '; ', array_column( $payload['failed_fields'], 'label' ) );
+		$labels       = implode( '; ', array_column( $payload['failed_fields'], 'label' ) );
+		$args['body'] = $payload['form']['title'] . ( '' !== $labels ? ': ' . $labels : '' );
 	}
 
 	$args['headers'] = array(
