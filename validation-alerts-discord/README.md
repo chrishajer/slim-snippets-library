@@ -12,7 +12,7 @@ Formats [Gravity Forms Validation Alerts](https://github.com/chrishajer/gravityf
 | Version | What Discord shows |
 |---|---|
 | Minimal | A short message: the form and its ID, then each failed field with its message. A digest shows the number of failures. |
-| Complex | An embed: a red title for a failure or an amber one for a digest, linked to the form's editor, a field for each failed form field with its message, the page it was submitted from, and the **submitted values** you opted in to on the form's settings. |
+| Complex | An embed: a red title for a failure or an amber one for a digest, linked to the form's editor, a field for each failed form field with its message, the page it was submitted from, and the **submitted values** you opted in to on the form's settings. A digest shows its time period in each reader's own timezone. |
 
 ## Files
 

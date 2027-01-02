@@ -43,7 +43,12 @@ add_filter( 'gform_validationalerts_webhook_payload', function ( $payload, $url 
 				'value' => $text( $field['last_message'] ?? '', $no_message, 1024 ),
 			);
 		}
-		$description = sprintf( '%d failures from %s to %s.', $payload['total_failures'], $payload['period_start'], $payload['period_end'] );
+		// <t:…:f> is a Discord timestamp: each reader sees the date and time in their own timezone.
+		$when = function ( $iso ) {
+			$time = strtotime( $iso );
+			return false === $time ? $iso : '<t:' . $time . ':f>';
+		};
+		$description = sprintf( '%d failures from %s to %s.', $payload['total_failures'], $when( $payload['period_start'] ), $when( $payload['period_end'] ) );
 		if ( ! empty( $payload['overflow'] ) ) {
 			$description .= sprintf( ' %d more were not recorded (queue full).', $payload['overflow'] );
 		}
